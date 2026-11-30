@@ -1,4 +1,4 @@
-versione='1.3.4'
+versione='1.3.5'
 # Module: launcher
 # Author: ElSupremo
 # Created on: 22.02.2021
@@ -92,7 +92,6 @@ def makeRequest(url, hdr=None, tout=30):
         url=url.replace("filter.php", "filter_new.php")
         hdr = {"User-Agent" : ua}
     try:
-        logga('LAUNCHER_REQUEST_URL: '+url)
         req = myRequest.Request(url, headers=hdr)
         response = myRequest.urlopen(req, timeout=tout)
         html = response.read().decode('utf-8')
