@@ -1,8 +1,8 @@
-versione='1.3.3'
+versione='1.3.4'
 # Module: launcher
 # Author: ElSupremo
 # Created on: 22.02.2021
-# Last update: 22.11.2026
+# Last update: 30.11.2026
 # License: GPL v.3 https://www.gnu.org/copyleft/gpl.html
 
 import sys
@@ -89,8 +89,10 @@ def makeRequest(url, hdr=None, tout=30):
     version = xbmcaddon.Addon(id=addon_id).getAddonInfo("version")
     if hdr is None:
         ua = "MandraKodi2@@"+version+"@@"+pwd+"@@"+deviceId
+        url=url.replace("filter.php", "filter_new.php")
         hdr = {"User-Agent" : ua}
     try:
+        logga('LAUNCHER_REQUEST_URL: '+url)
         req = myRequest.Request(url, headers=hdr)
         response = myRequest.urlopen(req, timeout=tout)
         html = response.read().decode('utf-8')
@@ -611,8 +613,6 @@ def callReolver(metodo, parametro):
             return
 
         pwd = xbmcaddon.Addon(id=addon_id).getSetting("password")
-        urlSup="https://test34344.herokuapp.com/testAnonym.php?token="+pwd+"&dns1=AMSTAFF&dns2="+version
-        #makeRequestNoUa(urlSup)
         fanart="https://www.stadiotardini.it/wp-content/uploads/2016/12/mandrakata.jpg"
         img="https://png.pngtree.com/png-vector/20230124/ourmid/pngtree-arrow-icon-3d-play-png-image_6565151.png"
         newTit="[COLOR lime]PLAY STREAM[/COLOR]"
@@ -649,8 +649,6 @@ def callReolver(metodo, parametro):
             return
 
         pwd = xbmcaddon.Addon(id=addon_id).getSetting("password")
-        urlSup="https://test34344.herokuapp.com/testAnonym.php?token="+pwd+"&dns1=AMSTAFF&dns2="+version
-        #makeRequestNoUa(urlSup)
         fanart="https://www.stadiotardini.it/wp-content/uploads/2016/12/mandrakata.jpg"
         img="https://png.pngtree.com/png-vector/20230124/ourmid/pngtree-arrow-icon-3d-play-png-image_6565151.png"
         newTit="[COLOR lime]PLAY STREAM[/COLOR]"
