@@ -1,9 +1,9 @@
 from __future__ import unicode_literals # turns everything to unicode
-versione='1.3.3'
+versione='1.3.4'
 # Module: myResolve
 # Author: ElSupremo and Supporters
 # Created on: 10.04.2021
-# Last update: 27.11.2026
+# Last update: 30.11.2026
 # License: GPL v.3 https://www.gnu.org/copyleft/gpl.html
 
 import re, requests, sys, logging, uuid
@@ -2193,7 +2193,7 @@ def amstaffTest(parIn):
     else:
         parametro=base64.b64decode(fix_base64_padding(parIn)).decode("utf-8")
     
-    logga("PAR: "+parametro)
+    #logga("PAR: "+parametro)
     win = xbmcgui.Window(10000)
     sessionVar1 = win.getProperty("sessionVar1")
     arrT=parametro.split("|")
@@ -4592,8 +4592,10 @@ def makeRequest(url, hdr=None):
     version = xbmcaddon.Addon(id=addon_id).getAddonInfo("version")
     if hdr is None:
         ua = "MandraKodi2@@"+version+"@@"+pwd+"@@"+deviceId
+        url=url.replace("filter.php", "filter_new.php")
         hdr = {"User-Agent" : ua}
     try:
+        logga('RESOLVE_REQUEST_URL: '+url)
         req = myRequest.Request(url, headers=hdr)
         response = myRequest.urlopen(req, timeout=45)
         html = response.read().decode('utf-8')
@@ -4610,7 +4612,7 @@ def remoteLog(msgToLog):
     else:
         import urllib as myParse
     
-    baseLog = "http://bkp34344.herokuapp.com/filter.php?numTest=JOB998"
+    baseLog = "http://bkp34344.herokuapp.com/?numTest=JOB998"
     urlLog = baseLog + "&msgLog=" + myParse.quote(msgToLog)
     strSource = makeRequest(urlLog)
     if strSource is None or strSource == "":
