@@ -1,5 +1,5 @@
 from __future__ import unicode_literals # turns everything to unicode
-versione='1.3.4'
+versione='1.3.5'
 # Module: myResolve
 # Author: ElSupremo and Supporters
 # Created on: 10.04.2021
@@ -4595,7 +4595,6 @@ def makeRequest(url, hdr=None):
         url=url.replace("filter.php", "filter_new.php")
         hdr = {"User-Agent" : ua}
     try:
-        logga('RESOLVE_REQUEST_URL: '+url)
         req = myRequest.Request(url, headers=hdr)
         response = myRequest.urlopen(req, timeout=45)
         html = response.read().decode('utf-8')
