@@ -1,8 +1,8 @@
-versione='1.3.5'
+versione='1.3.6'
 # Module: launcher
 # Author: ElSupremo
 # Created on: 22.02.2021
-# Last update: 30.11.2026
+# Last update: 02.12.2026
 # License: GPL v.3 https://www.gnu.org/copyleft/gpl.html
 
 import sys
@@ -90,6 +90,7 @@ def makeRequest(url, hdr=None, tout=30):
     if hdr is None:
         ua = "MandraKodi2@@"+version+"@@"+pwd+"@@"+deviceId
         url=url.replace("filter.php", "filter_new.php")
+        logga("LAUNCHER_REQUEST_URL: "+url)
         hdr = {"User-Agent" : ua}
     try:
         req = myRequest.Request(url, headers=hdr)
@@ -685,6 +686,19 @@ def callReolver(metodo, parametro):
         img="https://static.vecteezy.com/system/resources/previews/018/842/688/non_2x/realistic-play-button-video-player-and-streaming-icon-live-stream-3d-render-illustration-free-png.png"
         newTit="[COLOR lime]PLAY STREAM[/COLOR]"
         list_item = myResolver.huhu(parametro)
+        list_item.setLabel(newTit)
+        list_item.setLabel2(newTit)
+        list_item.setArt({'thumb': img, 'icon': img, 'poster': img, 'landscape': fanart, 'fanart': fanart})
+        url=list_item.getPath()
+        xbmcplugin.setContent(_handle, 'movies')
+        xbmcplugin.addDirectoryItem(_handle, url, list_item, False)
+    elif metodo=="mediahosting":
+        fanart="https://www.stadiotardini.it/wp-content/uploads/2016/12/mandrakata.jpg"
+        img="https://cdn3d.iconscout.com/3d/premium/thumb/play-button-3d-icon-png-download-8609397.png"
+        newTit="[COLOR lime]PLAY STREAM "+parametro+"[/COLOR]"
+        list_item = myResolver.mediahosting(parametro)
+        if list_item is None:
+            return
         list_item.setLabel(newTit)
         list_item.setLabel2(newTit)
         list_item.setArt({'thumb': img, 'icon': img, 'poster': img, 'landscape': fanart, 'fanart': fanart})
