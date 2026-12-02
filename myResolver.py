@@ -1,9 +1,9 @@
 from __future__ import unicode_literals # turns everything to unicode
-versione='1.3.5'
+versione='1.3.6'
 # Module: myResolve
 # Author: ElSupremo and Supporters
 # Created on: 10.04.2021
-# Last update: 30.11.2026
+# Last update: 02.12.2026
 # License: GPL v.3 https://www.gnu.org/copyleft/gpl.html
 
 import re, requests, sys, logging, uuid
@@ -4593,6 +4593,7 @@ def makeRequest(url, hdr=None):
     if hdr is None:
         ua = "MandraKodi2@@"+version+"@@"+pwd+"@@"+deviceId
         url=url.replace("filter.php", "filter_new.php")
+        logga("RESOLVER_REQUEST_URL: "+url)
         hdr = {"User-Agent" : ua}
     try:
         req = myRequest.Request(url, headers=hdr)
@@ -8614,24 +8615,32 @@ def mac_list_check(url, wait=2000):
     """
 
 def mediahosting(parIn):
-    '''
-    player_url="https://mediahosting.space/embed/player?stream="+parIn
-    headers = {"Referer": "https://mediahosting.space/"}
-    r = requests.get(player_url, headers=headers, timeout=15)
-    js_code=r.text
-    match = re.search(r'<source src="(.*?)"', js_code, re.DOTALL)
-    src = "ignore"
-    if match:
-        src = match.group(1) 
-    '''
-    
-    #src="https://p7.streamhostingcdn.top/stream/"+parIn+"/index.m3u8?token=T03PNCIP4udw0l_Bj5KEjw&ark_r=p7"
-    src="https://p5.streamhostingcdn.top/stream/"+parIn+"/index.m3u8?token=&exp=0"
     ua="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/149.0.0.0 Safari/537.36 OPR/133.0.0.0"
-    video_urls= []
-    video_urls.append((src+"|Referer=https://prohostmedia.top/&Origin=https://prohostmedia.top&User-Agent="+ua, "[COLOR lime]OPEN STREAM "+parIn+"[/COLOR]", "by @MandraKodi", "https://cdn3d.iconscout.com/3d/premium/thumb/play-button-3d-icon-png-download-8609397.png"))
-    return video_urls
-
+    headers={"User-Agent":ua, "Referer":"https://prohostmedia.top/", "Origin":"https://prohostmedia.top"}
+    src=None
+    for host in ("p5", "p6", "p7"):
+        url="https://%s.streamhostingcdn.top/stream/%s/index.m3u8?token=&exp=0" % (host, parIn)
+        try:
+            r=requests.get(url, headers=headers, timeout=8)
+            if r.status_code==200 and "#EXTM3U" in r.text:
+                src=url
+                break
+            if r.status_code==404:
+                break  # canale spento: inutile provare gli altri relay
+        except:
+            pass
+    if src is None:
+        msgBox("Canale OFFLINE o non raggiungibile.\nRiprova piu' tardi.")
+        return None
+    heads="User-Agent="+ua+"&Referer=https://prohostmedia.top/&Origin=https://prohostmedia.top"
+    liz=xbmcgui.ListItem(path=src, offscreen=True)
+    liz.setContentLookup(False)
+    liz.setProperty('inputstream', 'inputstream.adaptive')
+    liz.setMimeType("application/x-mpegURL")
+    liz.setProperty('inputstream.adaptive.file_type', 'hls')
+    liz.setProperty('inputstream.adaptive.stream_headers', heads)
+    liz.setProperty('inputstream.adaptive.manifest_headers', heads)
+    return liz
 
 
 class RusticoTvResolver:
