@@ -1,9 +1,9 @@
 from __future__ import unicode_literals # turns everything to unicode
-versione='1.3.6'
+versione='1.3.7'
 # Module: myResolve
 # Author: ElSupremo and Supporters
 # Created on: 10.04.2021
-# Last update: 02.12.2026
+# Last update: 03.12.2026
 # License: GPL v.3 https://www.gnu.org/copyleft/gpl.html
 
 import re, requests, sys, logging, uuid
@@ -9834,7 +9834,7 @@ def kooltv(parIn):
     import json
     ret = {"SetViewMode": "50", "items": []}
     if parIn=="menu":
-        apiUrl="https://vavoo.papadipeppe.workers.dev/channels"
+        apiUrl="https://vavoo2.papadipeppe.workers.dev/channels"
         response = requests.get(
             apiUrl,
             timeout=15,
@@ -9855,7 +9855,7 @@ def kooltv(parIn):
                 "fanart": "https://www.stadiotardini.it/wp-content/uploads/2016/12/mandrakata.jpg"
             })
     else:
-        apiUrl="https://vavoo.papadipeppe.workers.dev/resolve?url=https://kool.to/live/play/"+parIn
+        apiUrl="https://vavoo2.papadipeppe.workers.dev/resolve?url=https://vavoo.to/live/play/"+parIn
         response = requests.get(
             apiUrl,
             timeout=15,
