@@ -1,8 +1,8 @@
-versione='1.3.6'
+versione='1.3.7'
 # Module: launcher
 # Author: ElSupremo
 # Created on: 22.02.2021
-# Last update: 02.12.2026
+# Last update: 03.12.2026
 # License: GPL v.3 https://www.gnu.org/copyleft/gpl.html
 
 import sys
@@ -969,7 +969,7 @@ def checkResolver():
             strSource = strSource.replace('\r\n', '\n').replace('\r', '\n')
             with open(resolver_file, "w", newline='\n') as f:
                 f.write(strSource)
-            msgBox("Codice Resolver aggiornato alla versione: "+remote_vers)
+            #msgBox("Codice Resolver aggiornato alla versione: "+remote_vers)
 
 def getIPAddress():
     import socket
