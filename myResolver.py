@@ -1,9 +1,9 @@
 from __future__ import unicode_literals # turns everything to unicode
-versione='1.3.7'
+versione='1.3.8'
 # Module: myResolve
 # Author: ElSupremo and Supporters
 # Created on: 10.04.2021
-# Last update: 03.12.2026
+# Last update: 07.12.2026
 # License: GPL v.3 https://www.gnu.org/copyleft/gpl.html
 
 import re, requests, sys, logging, uuid
@@ -2193,7 +2193,6 @@ def amstaffTest(parIn):
     else:
         parametro=base64.b64decode(fix_base64_padding(parIn)).decode("utf-8")
     
-    #logga("PAR: "+parametro)
     win = xbmcgui.Window(10000)
     sessionVar1 = win.getProperty("sessionVar1")
     arrT=parametro.split("|")
@@ -3552,7 +3551,104 @@ def imdbList(parIn):
     video_urls.append((jsonText, "PLAY VIDEO", "No info", "noThumb", "json"))
     return video_urls
 
+def webcamPlay(parIn):
+    video_urls = []
+    urlPage="https://www.skylinewebcams.com/it/webcam/"+parIn+".html"
+    headers = {
+        'user-agent': "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/74.0.3729.131 Safari/537.36"
+    }
+
+    s = requests.Session()
+    fileContent = s.get(urlPage, headers=headers)
+    htmlFlat=fileContent.text.replace("\n", '').replace("\r", '').replace("\t", '')
+    express1 = r'source: "livee.m3u8\?a=(.*?)"'
+    code = re.compile(express1, re.MULTILINE | re.DOTALL).findall(htmlFlat)[0]
+    urlVideo="https://hd-auth.skylinewebcams.com/live.m3u8?a="+code
+    video_urls.append((urlVideo, "[COLOR gold]PLAY VIDEO[/COLOR]"))
+    return video_urls
+
+
 def webcam(parIn):
+    import base64
+    import zlib
+    import json
+    video_urls = []
+    ret = {"SetViewMode": "50","items": []}
+    urlPage="https://www.worldtvlive.eu/world/files/ListSkyLineWebcam.bin"
+    headers = {
+        'user-agent': "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/74.0.3729.131 Safari/537.36"
+    }
+
+    s = requests.Session()
+    fileContent = s.get(urlPage, headers=headers)
+    decomp = zlib.decompress(base64.b64decode(fileContent.text), -15).decode()
+    
+    data = json.loads(decomp)
+    parts = parIn.split("|")
+
+    # Verifica root
+    if parts[0].lower() != "root":
+        raise ValueError("Il percorso deve iniziare con root")
+
+    current = data
+
+    # Navigazione gerarchica
+    for level in parts[1:]:
+
+        items = current.get("worlditems", [])
+
+        # Ricerca elemento per code o name
+        found = next(
+            (
+                item for item in items
+                if item.get("code", "").casefold() == level.casefold()
+                or item.get("name", "").casefold() == level.casefold()
+            ),
+            None
+        )
+
+        if found is None:
+            raise ValueError(f"Livello non trovato: {level}")
+
+        current = found
+
+    results = []
+            
+
+    for item in current.get("worlditems", []):
+
+        if "url" in item:
+            tit=item.get("name", "")
+            urlP=item.get("url", "").replace("plugin://plugin.video.wltvhelper/webcam/skylinewebcams/", "")
+            img=item.get("thumb", "").replace(".jpg", ".webp")
+            info= item.get("description", "")
+            ret["items"].append({
+                "title": "[COLOR lime]" + tit + "[/COLOR]",
+                "myresolve": "webcamPlay@@" + urlP,
+                "thumbnail": img,
+                "fanart": "https://www.stadiotardini.it/wp-content/uploads/2016/12/mandrakata.jpg",
+                "info": info
+            })
+            
+        else:
+            tit=item.get("name", "")
+            code=item.get("code", "")
+            newPar=parIn+"|"+code
+            ret["items"].append({
+                "title": "[COLOR lime]" + tit + "[/COLOR]",
+                "myresolve": "webcam@@" + newPar,
+                "thumbnail": "https://www.dropbox.com/s/kua8hb1fqpbyoam/webcam.png?dl=1",
+                "fanart": "https://www.stadiotardini.it/wp-content/uploads/2016/12/mandrakata.jpg"
+            })
+
+    jsonText = json.dumps(ret,ensure_ascii=False,indent=4)
+    video_urls=[]
+    video_urls.append((jsonText, "PLAY VIDEO", "No info", "noThumb", "json"))
+    return video_urls
+
+
+
+def webcam2(parIn):
     import re
     video_urls = []
     arrT=parIn.split('_')
@@ -3566,7 +3662,6 @@ def webcam(parIn):
     s = requests.Session()
     r = s.get(urlPage, headers=headers)
     htmlFlat=r.text.replace("\n", '').replace("\r", '').replace("\t", '')
-    logga(urlPage+"\n\n"+htmlFlat)
     if mode == "0":
         express1 = r'<a href="it/webcam/(.*?)" class="col-xs-12 col-sm-6 col-md-4">(.*?)</a>'
         lista = re.compile(express1, re.MULTILINE | re.DOTALL).findall(htmlFlat)
@@ -4593,7 +4688,6 @@ def makeRequest(url, hdr=None):
     if hdr is None:
         ua = "MandraKodi2@@"+version+"@@"+pwd+"@@"+deviceId
         url=url.replace("filter.php", "filter_new.php")
-        logga("RESOLVER_REQUEST_URL: "+url)
         hdr = {"User-Agent" : ua}
     try:
         req = myRequest.Request(url, headers=hdr)
@@ -9914,6 +10008,7 @@ def run (action, params=None):
         'cb01' : cb01,
         'platin' : platin,
         'webcam' : webcam,
+        'webcamPlay' : webcamPlay,
         'markky' : markky,
         'pepper':pepper,
         'wiki':wikisport,
