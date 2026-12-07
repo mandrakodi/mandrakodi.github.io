@@ -1,8 +1,8 @@
-versione='1.3.7'
+versione='1.3.8'
 # Module: launcher
 # Author: ElSupremo
 # Created on: 22.02.2021
-# Last update: 03.12.2026
+# Last update: 07.12.2026
 # License: GPL v.3 https://www.gnu.org/copyleft/gpl.html
 
 import sys
@@ -90,7 +90,6 @@ def makeRequest(url, hdr=None, tout=30):
     if hdr is None:
         ua = "MandraKodi2@@"+version+"@@"+pwd+"@@"+deviceId
         url=url.replace("filter.php", "filter_new.php")
-        logga("LAUNCHER_REQUEST_URL: "+url)
         hdr = {"User-Agent" : ua}
     try:
         req = myRequest.Request(url, headers=hdr)
