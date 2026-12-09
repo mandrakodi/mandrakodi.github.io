@@ -1,8 +1,8 @@
-versione='1.3.8'
+versione='1.3.9'
 # Module: launcher
 # Author: ElSupremo
 # Created on: 22.02.2021
-# Last update: 07.12.2026
+# Last update: 09.12.2026
 # License: GPL v.3 https://www.gnu.org/copyleft/gpl.html
 
 import sys
@@ -92,6 +92,7 @@ def makeRequest(url, hdr=None, tout=30):
         url=url.replace("filter.php", "filter_new.php")
         hdr = {"User-Agent" : ua}
     try:
+        logga("LAUNCHER_URL: "+url)
         req = myRequest.Request(url, headers=hdr)
         response = myRequest.urlopen(req, timeout=tout)
         html = response.read().decode('utf-8')
@@ -121,7 +122,7 @@ def getSource():
 def underMaintMsg():
     strToRet = '{"SetViewMode":"500","items":['
     strToRet +='{"title":"[COLOR red]ADDON UNDER MAINTENANCE[/COLOR]",'
-    strToRet +='"link":"ignore","thumbnail":"https://images-na.ssl-images-amazon.com/images/I/41sxqlFU88L.jpg",'
+    strToRet +='"myresolve":"showMsg@@Addon in manuntenzione","thumbnail":"https://images-na.ssl-images-amazon.com/images/I/41sxqlFU88L.jpg",'
     strToRet +='"fanart":"https://www.stadiotardini.it/wp-content/uploads/2016/12/mandrakata.jpg","info":"Addon Under Maintenance"},'
     strToRet +='{"title":"[COLOR gold]SEND LOG[/COLOR]",'
     strToRet +='"log":"ignore","thumbnail":"https://e7.pngegg.com/pngimages/584/374/png-clipart-green-computer-monitor-computer-monitor-accessory-screen-multimedia-11-computer-matrix-computer-computer-monitor-accessory-thumbnail.png",'
@@ -133,7 +134,7 @@ def underMaintMsg():
 def connProblemMsg():
     strToRet = '{"SetViewMode":"500","items":['
     strToRet +='{"title":"[COLOR red]CONNECION PROBLEM[CR]TRY LATER.[/COLOR]",'
-    strToRet +='"link":"ignore","thumbnail":"https://images-na.ssl-images-amazon.com/images/I/41sxqlFU88L.jpg",'
+    strToRet +='"myresolve":"showMsg@@Problemi di connessione.","thumbnail":"https://images-na.ssl-images-amazon.com/images/I/41sxqlFU88L.jpg",'
     strToRet +='"fanart":"https://www.stadiotardini.it/wp-content/uploads/2016/12/mandrakata.jpg","info":"Addon Under Maintenance"},'
     strToRet +='{"title":"[COLOR gold]SEND LOG[/COLOR]",'
     strToRet +='"log":"ignore","thumbnail":"https://e7.pngegg.com/pngimages/584/374/png-clipart-green-computer-monitor-computer-monitor-accessory-screen-multimedia-11-computer-matrix-computer-computer-monitor-accessory-thumbnail.png",'
@@ -167,8 +168,6 @@ def getExternalJson(strPath):
     #strSource = makeRequestNoUa(strPath)
     if (strSource == ""):
         msgBox("Spiacenti, la fonte non e' raggiungibile")
-        remoteLog("NO_FONTE@@"+strPath)
-        logging.warning("NO JSON AT: "+strPath)
         strSource = connProblemMsg()
 
     jsonToItems(strSource)
