@@ -9,7 +9,7 @@
          "info":"Disclaimer"
       },
       {
-         "title":"[COLOR lime]Il gruppo [B]MandraKodiHelp[/B] e' stato bannato da Telegram.[/COLOR]",
+         "title":"[COLOR lime]Per utilizzare al meglio l'addon, [B]segui le istruzioni[/B] che trovi sul gruppo Telegram[/COLOR]",
          "link":"ignoreme",
          "thumbnail":"https://www.dropbox.com/s/ytwtdplp3osfwyy/mandrakodi.jpg?dl=1",
          "fanart":"https://www.stadiotardini.it/wp-content/uploads/2016/12/mandrakata.jpg",
@@ -17,16 +17,8 @@
          "enabled":1
       },
       {
-         "title":"[COLOR lime]Per continuare ad usare l'addon, devi [B]unirti[/B] a questo nuovo gruppo[/COLOR]",
-         "link":"ignoreme",
-         "thumbnail":"https://www.dropbox.com/s/ytwtdplp3osfwyy/mandrakodi.jpg?dl=1",
-         "fanart":"https://www.stadiotardini.it/wp-content/uploads/2016/12/mandrakata.jpg",
-         "info":"Disclaimer",
-         "enabled":1
-      },
-      {
-         "title":"[COLOR lime]@mandrakodi_support[/COLOR]",
-         "link":"ignoreme",
+         "title":"[COLOR lime][B]@mandrakodi_support[/B][/COLOR]",
+         "myresolve":"showMsg@@Cerca il gruppo su Telegram",
          "thumbnail":"https://www.dropbox.com/s/ytwtdplp3osfwyy/mandrakodi.jpg?dl=1",
          "fanart":"https://www.stadiotardini.it/wp-content/uploads/2016/12/mandrakata.jpg",
          "info":"Disclaimer",
@@ -97,8 +89,8 @@
          "enabled":0
       },
       {
-         "title":"[COLOR blue]====== ENTER MANDRAKODI ADDON ======[/COLOR]",
-         "externallink":"https://test34344.herokuapp.com/filter.php",
+         "title":"[COLOR blue]====== ENTRA SU MANDRAKODI ======[/COLOR]",
+         "externallink":"https://test34344.herokuapp.com/filter_new.php",
          "thumbnail":"https://www.dropbox.com/s/ytwtdplp3osfwyy/mandrakodi.jpg?dl=1",
          "fanart":"https://www.stadiotardini.it/wp-content/uploads/2016/12/mandrakata.jpg",
          "info":"Disclaimer",
