@@ -3,7 +3,7 @@
    "items":[
       {
          "title":"[COLOR aqua][B]ELSUPREMO SAYS...[/B][/COLOR]",
-         "myresolve":"showMsg@@Senza password, che va inserita nelle impostazioni, non e' possibile visualizzare alcune sezioni. Se nelle impostazioni non vedete il campo password, reinstallate l'addon.",
+         "myresolve":"showMsg@@Senza password VALIDA, che va inserita nelle impostazioni, non e' possibile visualizzare alcune sezioni. Se nelle impostazioni non vedete il campo password, reinstallate l'addon.",
          "thumbnail":"https://www.dropbox.com/s/q34810lzta6tz46/avatar.png?dl=1",
          "fanart":"https://www.stadiotardini.it/wp-content/uploads/2016/12/mandrakata.jpg",
          "info":"Message from ElSupremo",
