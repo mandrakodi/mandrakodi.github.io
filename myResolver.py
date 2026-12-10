@@ -1,9 +1,9 @@
 from __future__ import unicode_literals # turns everything to unicode
-versione='1.3.8'
+versione='1.3.9'
 # Module: myResolve
 # Author: ElSupremo and Supporters
 # Created on: 10.04.2021
-# Last update: 07.12.2026
+# Last update: 10.12.2026
 # License: GPL v.3 https://www.gnu.org/copyleft/gpl.html
 
 import re, requests, sys, logging, uuid
@@ -3561,29 +3561,31 @@ def webcamPlay(parIn):
     s = requests.Session()
     fileContent = s.get(urlPage, headers=headers)
     htmlFlat=fileContent.text.replace("\n", '').replace("\r", '').replace("\t", '')
-    express1 = r'source: "livee.m3u8\?a=(.*?)"'
-    code = re.compile(express1, re.MULTILINE | re.DOTALL).findall(htmlFlat)[0]
-    urlVideo="https://hd-auth.skylinewebcams.com/live.m3u8?a="+code
-    video_urls.append((urlVideo, "[COLOR gold]PLAY VIDEO[/COLOR]"))
+    logga("WEBCAM: "+htmlFlat)
+    titLink="[COLOR gold]PLAY VIDEO[/COLOR]"
+    try:
+        express1 = r'source: "livee.m3u8\?a=(.*?)"'
+        code = re.compile(express1, re.MULTILINE | re.DOTALL).findall(htmlFlat)[0]
+        urlVideo="https://hd-auth.skylinewebcams.com/live.m3u8?a="+code
+    except:
+        urlVideo="https://static.vecteezy.com/system/resources/previews/084/277/818/watermarked/error-page-not-found-system-failure-notification-screen-free-video.mp4"
+        titLink="[COLOR gold]NO VIDEO FOUND[/COLOR]"
+    
+    video_urls.append((urlVideo, titLink))
     return video_urls
 
 
 def webcam(parIn):
-    import base64
-    import zlib
     import json
-    video_urls = []
-    ret = {"SetViewMode": "50","items": []}
-    urlPage="https://www.worldtvlive.eu/world/files/ListSkyLineWebcam.bin"
-    headers = {
-        'user-agent': "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/74.0.3729.131 Safari/537.36"
-    }
-
-    s = requests.Session()
-    fileContent = s.get(urlPage, headers=headers)
-    decomp = zlib.decompress(base64.b64decode(fileContent.text), -15).decode()
+    import launcher
     
-    data = json.loads(decomp)
+    
+
+    urlPageJson="http://test34344.herokuapp.com/filter.php?numTest=JOB240&mode=98"
+    source_code=launcher.makeRequest(urlPageJson)
+    
+
+    data = json.loads(source_code)
     parts = parIn.split("|")
 
     # Verifica root
@@ -3612,14 +3614,14 @@ def webcam(parIn):
 
         current = found
 
-    results = []
+    ret = {"SetViewMode": "50","items": []}
             
 
     for item in current.get("worlditems", []):
 
         if "url" in item:
             tit=item.get("name", "")
-            urlP=item.get("url", "").replace("plugin://plugin.video.wltvhelper/webcam/skylinewebcams/", "")
+            urlP=item.get("url", "")
             img=item.get("thumb", "").replace(".jpg", ".webp")
             info= item.get("description", "")
             ret["items"].append({
