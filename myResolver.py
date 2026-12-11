@@ -1,9 +1,9 @@
 from __future__ import unicode_literals # turns everything to unicode
-versione='1.3.9'
+versione='1.3.10'
 # Module: myResolve
 # Author: ElSupremo and Supporters
 # Created on: 10.04.2021
-# Last update: 10.12.2026
+# Last update: 11.12.2026
 # License: GPL v.3 https://www.gnu.org/copyleft/gpl.html
 
 import re, requests, sys, logging, uuid
@@ -1834,6 +1834,12 @@ def sibNet(parIn=None):
     return video_urls
 
 def freeshot(codeIn=None):
+    if "//" in codeIn:
+        urlTmp="FREE_CODE: "+codeIn
+    else:
+        codeIn="https://wideiptv.top/"+codeIn
+    
+    #logga("FREE_CODE: "+codeIn)
     video_urls = []
     randomUa="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/135.0.0.0 Safari/537.36 OPR/120.0.0.0"
     #randomUa=getRandomUA()
@@ -1842,21 +1848,55 @@ def freeshot(codeIn=None):
         'referer': "https://thisnot.business/"
     }
     s = requests.Session()
-    urlAuth="https://wideiptv.top/player/"+codeIn
+    
+    arrT=codeIn.split("/")
+    host=arrT[2]
+    origin="https://"+host
+    codeCh=arrT[-1]
+    if host=="popcdn.day":
+        arrP=codeIn.split("=")
+        codeCh=arrP[1]
+        origin="https://wideiptv.top"
+
+    urlAuth=origin+"/player/"+codeCh
+    #logga ("FREE_URL: "+urlAuth)
     fu = s.get(urlAuth, headers=headers)
 
     token = preg_match(fu.text, 'currentToken: "(.*?)"')
+    urlM3u8=""
+    if host=="wideiptv.top":
+        urlM3u8="https://cdn.hdm1.net/"+codeCh+"/tracks-v1a1/mono.m3u8?token="+token
+    if host=="amazingtier.top":
+        urlM3u8="https://simple.amazingtier.top/"+codeCh+"/index.m3u8?token="+token
     
-    link_ch="https://cdn.hdm1.net/"+codeIn+"/tracks-v1a1/mono.m3u8?token="+token+"|referer=https://wideiptv.top/&origin=https://wideiptv.top"
-    
+    link_ch=urlM3u8+"|referer="+origin+"/&origin="+origin+"&user-agent="+randomUa
+    #logga ("FREE2_URL: "+link_ch)
     jsonText='{"SetViewMode":"50","items":['
-    jsonText = jsonText + '{"title":"[COLOR orange]PLAY STREAM [/COLOR] [COLOR gold](FFMPEG)[/COLOR]","myresolve":"ffmpeg_noRef@@'+link_ch+'",'
+        
+    
+    headers={"User-Agent":randomUa, "Referer":origin+"/", "Origin":origin}
+    src=None
+    try:
+        r=requests.get(urlM3u8, headers=headers, timeout=8)
+        if r.status_code==200 and "#EXTM3U" in r.text:
+            src=urlM3u8
+        else:
+            logga("ERR_"+str(r.status_code)+": "+urlM3u8)
+    except:
+        pass
+    if src is None:
+        jsonText = jsonText + '{"title":"[COLOR red]STREAM '+codeCh+' OFFLINE[/COLOR]","myresolve":"showMsg@@Stream offline.",'
+    else:    
+        jsonText = jsonText + '{"title":"[COLOR orange]PLAY '+codeCh+' [/COLOR] [COLOR gold](FFMPEG)[/COLOR]","myresolve":"ffmpeg_noRef@@'+link_ch+'",'
+
+    
     jsonText = jsonText + '"thumbnail":"https://i.imgur.com/8EL6mr3.png",'
     jsonText = jsonText + '"fanart":"https://www.stadiotardini.it/wp-content/uploads/2016/12/mandrakata.jpg",'
-    jsonText = jsonText + '"info":"by MandraKodi"},'
-    jsonText = jsonText + '{"title":"[COLOR lime]PLAY STREAM [/COLOR] [COLOR gold](PLAYER EST.)[/COLOR]","link":"'+link_ch+'",'
-    jsonText = jsonText + '"thumbnail":"https://i.imgur.com/8EL6mr3.png",'
-    jsonText = jsonText + '"fanart":"https://www.stadiotardini.it/wp-content/uploads/2016/12/mandrakata.jpg",'
+    if src != None:
+        jsonText = jsonText + '"info":"by MandraKodi"},'
+        jsonText = jsonText + '{"title":"[COLOR lime]PLAY '+codeCh+' [/COLOR] [COLOR gold](PLAYER EST.)[/COLOR]","link":"'+link_ch+'",'
+        jsonText = jsonText + '"thumbnail":"https://i.imgur.com/8EL6mr3.png",'
+        jsonText = jsonText + '"fanart":"https://www.stadiotardini.it/wp-content/uploads/2016/12/mandrakata.jpg",'
     jsonText = jsonText + '"info":"by MandraKodi"}'
     
     
@@ -8711,8 +8751,8 @@ def mac_list_check(url, wait=2000):
     """
 
 def mediahosting(parIn):
-    ua="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/149.0.0.0 Safari/537.36 OPR/133.0.0.0"
-    headers={"User-Agent":ua, "Referer":"https://prohostmedia.top/", "Origin":"https://prohostmedia.top"}
+    ua="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 OPR/141.0.0.0"
+    headers={"User-Agent":ua, "Referer":"https://mobilemediahub.top/", "Origin":"https://mobilemediahub.top"}
     src=None
     for host in ("p5", "p6", "p7"):
         url="https://%s.streamhostingcdn.top/stream/%s/index.m3u8?token=&exp=0" % (host, parIn)
@@ -8722,13 +8762,13 @@ def mediahosting(parIn):
                 src=url
                 break
             if r.status_code==404:
-                break  # canale spento: inutile provare gli altri relay
+                logga("ERR_404: "+url)
         except:
             pass
     if src is None:
         msgBox("Canale OFFLINE o non raggiungibile.\nRiprova piu' tardi.")
         return None
-    heads="User-Agent="+ua+"&Referer=https://prohostmedia.top/&Origin=https://prohostmedia.top"
+    heads="User-Agent="+ua+"&Referer=https://mobilemediahub.top/&Origin=https://mobilemediahub.top"
     liz=xbmcgui.ListItem(path=src, offscreen=True)
     liz.setContentLookup(False)
     liz.setProperty('inputstream', 'inputstream.adaptive')
@@ -9973,6 +10013,13 @@ def kooltv(parIn):
     return video_urls
 
 
+def getHtmlPage(parIn):
+    page=get_html(parIn)
+    if page=="":
+        msgBox("NO SOURCE")
+    else:
+        msgBox("OK SOURCE")
+
 def run (action, params=None):
     commands = {
         'myStream': myStream,
@@ -10063,7 +10110,8 @@ def run (action, params=None):
         "nflReplay":nflReplay,
         "nbaReplay":nbaReplay,
         "kooltv":kooltv,
-        'showMsg':showMsg
+        'showMsg':showMsg,
+        'getHtml': getHtmlPage
     }
 
     if action in commands:
