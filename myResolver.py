@@ -1,5 +1,5 @@
 from __future__ import unicode_literals # turns everything to unicode
-versione='1.3.11'
+versione='1.3.12'
 # Module: myResolve
 # Author: ElSupremo and Supporters
 # Created on: 10.04.2021
@@ -9665,6 +9665,9 @@ def nflReplay(parIn):
         numP=int(arrP[1])
         url="https://nfl-video.com/?page"+str(numP)
         page=get_html(url)
+        if not page:
+            msgBox("Fonte non disponibile")
+            return ""
         pageFlat=page.replace("\n", "").replace("\r", "").replace("\t", "")
         ff = re.findall(
             r'<div class="poster"> <a href="(.*?)" title="(.*?)"> <img src="(.*?)" alt="(.*?)" loading="lazy"> </a>',
@@ -9730,8 +9733,9 @@ def nflReplay(parIn):
         )
 
         for server, find in ff:
+            arrF=find.split("/")
             item = {
-                "title": "[COLOR lime]PLAYER " + str(numIt + 1) + "[/COLOR]"
+                "title": "[COLOR lime]PLAYER " + str(numIt + 1) + "[/COLOR] [COLOR gold]["+arrF[2]+"][/COLOR]"
             }
             if "ok.ru" in find:
                 if find.startswith("/"):
@@ -9818,6 +9822,9 @@ def ufcReplay(parIn):
         numP=int(arrP[1])
         url="https://fullfightreplays.com/?page"+str(numP)
         page=get_html(url)
+        if not page:
+            msgBox("Fonte non disponibile")
+            return ""
         pageFlat=page.replace("\n", "").replace("\r", "").replace("\t", "")
         logga("UFC_PAGE: "+pageFlat)
         ff = re.findall(
@@ -10049,8 +10056,9 @@ def mlbReplay(parIn):
         )
 
         for server, find in ff:
+            arrF=find.split("/")
             item = {
-                "title": "[COLOR lime]PLAYER " + str(numIt + 1) + "[/COLOR]"
+                "title": "[COLOR lime]PLAYER " + str(numIt + 1) + "[/COLOR] [COLOR gold]["+arrF[2]+"][/COLOR]"
             }
             if "ok.ru" in find:
                 if find.startswith("/"):
@@ -10138,6 +10146,9 @@ def nbaReplay(parIn):
         numP=int(arrP[1])
         url="https://basketball-video.com/?page"+str(numP)
         page=get_html(url)
+        if not page:
+            msgBox("Fonte non disponibile")
+            return ""
         pageFlat=page.replace("\n", "").replace("\r", "").replace("\t", "")
         ff = re.findall(
             r'<div class="poster"> <a href="(.*?)"><img src="(.*?)" alt=""></a> </div>  <div class="short_content"> <h3><a href="(.*?)">(.*?)</a></h3> ',
@@ -10205,8 +10216,9 @@ def nbaReplay(parIn):
         )
 
         for server, find in ff:
+            arrF=find.split("/")
             item = {
-                "title": "[COLOR lime]PLAYER " + str(numIt + 1) + "[/COLOR]"
+                "title": "[COLOR lime]PLAYER " + str(numIt + 1) + "[/COLOR] [COLOR gold]["+arrF[2]+"][/COLOR]"
             }
             if "ok.ru" in find:
                 if find.startswith("/"):
@@ -10283,6 +10295,167 @@ def nbaReplay(parIn):
     video_urls=[]
     video_urls.append((jsonText, "PLAY VIDEO", "No info", "noThumb", "json"))
     return video_urls
+
+def f1Replay(parIn):
+    import json
+    ret = {"SetViewMode": "50",
+           "items": []}
+    if parIn.startswith("menu"):
+        arrP=parIn.split("_")
+        numP=int(arrP[1])
+        url="https://fullraces.com/?page"+str(numP)
+        page=get_html(url)
+        if not page:
+            msgBox("Fonte non disponibile")
+            return ""
+        pageFlat=page.replace("\n", "").replace("\r", "").replace("\t", "")
+        logga("F1_HTML: "+pageFlat)
+        ff = re.findall(
+            r'<div class="poster"> <a href="(.*?)"><img src="(.*?)" alt=""></a> </div>  <div class="short_content"> <h3><a href="(.*?)">(.*?)</a></h3> ',
+            pageFlat,
+            re.I | re.S
+        )
+
+        cnt = len(ff)
+        numIt = 0
+
+        # Pagina precedente
+        if numP > 1:
+            prevP = numP - 1
+            ret["items"].append({
+                "title": "[COLOR gold]PREVIOUS PAGE ["+str(prevP)+"][/COLOR]",
+                "myresolve": "f1Replay@@menu_" + str(prevP),
+                "thumbnail": "https://hdclipartall.com/images/previous-button-clipart-download-this-image-as-600.png",
+                "fanart": "https://www.stadiotardini.it/wp-content/uploads/2016/12/mandrakata.jpg"
+            })
+            numIt += 1
+
+        # Elenco partite
+        for x in range(cnt):
+            tit = ff[x][3].replace("Full Game Replay", "")
+            arrT=tit.split("-")
+            tit = arrT[0].replace("Watch", "")
+            when = arrT[-1]
+            link = ff[x][0]
+            img = "https://fullraces.com" + ff[x][1]
+
+            ret["items"].append({
+                "title": "[COLOR gold]" + when + "[/COLOR] [COLOR lime]" + tit + "[/COLOR]",
+                "myresolve": "f1Replay@@" + link + "___" + img,
+                "thumbnail": img + "|verifypeer=false",
+                "fanart": "https://www.stadiotardini.it/wp-content/uploads/2016/12/mandrakata.jpg"
+            })
+            numIt += 1
+
+
+        # Pagina successiva
+        nextP = numP + 1
+
+        ret["items"].append({
+            "title": "[COLOR gold]NEXT PAGE ["+str(nextP)+"][/COLOR]",
+            "myresolve": "f1Replay@@menu_" + str(nextP),
+            "thumbnail": "https://freepngimg.com/thumb/next_button/25467-5-next-button-hd.png",
+            "fanart": "https://www.stadiotardini.it/wp-content/uploads/2016/12/mandrakata.jpg"
+        })
+
+        numIt += 1
+    else:
+        arrP=parIn.split("___")
+        matchUrl=arrP[0]
+        img=arrP[1]
+        url="https://fullraces.com"+matchUrl
+        page=get_html(url)
+        pageFlat=page.replace("\n", "").replace("\r", "").replace("\t", "")
+        numIt = 0
+
+        # Estrazione server e relativi link
+        ff = re.findall(
+            r'>Server (.*?)</b><\/span><\/p><p style="text-align: center;"><span style="font-size:36px;"><strong><a class="su-button su-button-style-default" href="(.*?)" rel="noopener noreferrer"',
+            pageFlat,
+            re.I | re.S
+        )
+
+        for server, find in ff:
+            arrF=find.split("/")
+            item = {
+                "title": "[COLOR lime]PLAYER " + str(numIt + 1) + "[/COLOR] [COLOR gold]["+arrF[2]+"][/COLOR]"
+            }
+            if "ok.ru" in find:
+                if find.startswith("/"):
+                    find = "https:" + find
+                item["myresolve"] = "risolvi@@" + find
+            else:
+                page1=page=get_html(find)
+                page1 = page1.replace("\n", "").replace("\r", "").replace("\t", "")
+
+                # Cerca OK.RU
+                match = re.search(
+                    r'src="//ok\.ru/videoembed/(.*?)"',
+                    page1,
+                    re.I | re.S
+                )
+
+                if match:
+                    item["myresolve"] = "risolvi@@https://ok.ru/videoembed/" + match.group(1)
+                else:
+                    # Cerca Dailymotion o altri iframe
+                    match = re.search(
+                        r'frameborder="0" height="315" src="(.*?)"',
+                        page1,
+                        re.I | re.S
+                    )
+                    if match:
+                        find2 = match.group(1)
+                        if "geo.dailymotion" in find2:
+                            arrT = find2.split("=")
+                            dailyId = arrT[1]
+                            item["title"] = "[COLOR lime]STREAM " + str(numIt + 1) + "[/COLOR]"
+                            item["myresolve"] = "ffmpeg_daily@@" + dailyId
+                        else:
+                            item["myresolve"] = "risolvi@@" + find2
+
+            item["thumbnail"] = "https://fullraces.com" + img + "|verifypeer=false"
+            item["fanart"] = "https://www.stadiotardini.it/wp-content/uploads/2016/12/mandrakata.jpg"
+
+            ret["items"].append(item)
+
+            numIt += 1
+
+
+        # Se non sono stati trovati link, cerca direttamente OK.RU
+        if numIt == 0:
+            ff = re.findall(
+                r'<a class="su-button su-button-style-default" href="//ok\.ru/videoembed/(.*?)" rel="noopener noreferrer" style="',
+                page,
+                re.I | re.S
+            )
+            for find in ff:
+                ret["items"].append({
+                    "title": "[COLOR gold]PLAYER " + str(numIt + 1) + "[/COLOR]",
+                    "myresolve": "risolvi@@https://ok.ru/videoembed/" + find,
+                    "thumbnail": "https://fullraces.com" + img + "|verifypeer=false",
+                    "fanart": "https://www.stadiotardini.it/wp-content/uploads/2016/12/mandrakata.jpg"
+                })
+                numIt += 1
+
+
+        # Nessun link trovato
+        if numIt == 0:
+            ret["items"].append({
+                "title": "[COLOR red]NO LINK FOUND[/COLOR]",
+                "link": "ignore",
+                "thumbnail": "https://fullraces.com" + img + "|verifypeer=false",
+                "fanart": "https://www.stadiotardini.it/wp-content/uploads/2016/12/mandrakata.jpg"
+            })
+            numIt += 1
+
+
+
+    jsonText = json.dumps(ret,ensure_ascii=False,indent=4)
+    video_urls=[]
+    video_urls.append((jsonText, "PLAY VIDEO", "No info", "noThumb", "json"))
+    return video_urls
+
 
 def kooltv(parIn):
     import json
@@ -10428,6 +10601,7 @@ def run (action, params=None):
         "nflReplay":nflReplay,
         "ufcReplay":ufcReplay,
         "nbaReplay":nbaReplay,
+        "f1Replay":f1Replay,
         "mlbReplay":mlbReplay,
         "kooltv":kooltv,
         'showMsg':showMsg,
