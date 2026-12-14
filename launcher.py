@@ -1,8 +1,8 @@
-versione='1.3.9'
+versione='1.3.10'
 # Module: launcher
 # Author: ElSupremo
 # Created on: 22.02.2021
-# Last update: 09.12.2026
+# Last update: 14.12.2026
 # License: GPL v.3 https://www.gnu.org/copyleft/gpl.html
 
 import sys
@@ -92,7 +92,6 @@ def makeRequest(url, hdr=None, tout=30):
         url=url.replace("filter.php", "filter_new.php")
         hdr = {"User-Agent" : ua}
     try:
-        logga("LAUNCHER_URL: "+url)
         req = myRequest.Request(url, headers=hdr)
         response = myRequest.urlopen(req, timeout=tout)
         html = response.read().decode('utf-8')
@@ -977,43 +976,65 @@ def getIPAddress():
         return "0.0.0.0"
 
 def checkDns():
-    import time, requests
+    import time, requests, json
     ip = getIPAddress()
     dns1 = "0.0.0.0"
     dns2 = "0.0.0.0"
     gate = "0.0.0.0"
+    xbmc.sleep(3000)
     try:
+        wait_string = xbmc.getLocalizedString(20186)
         dns1 = xbmc.getInfoLabel('Network.DNS1Address')
-        dns2 = xbmc.getInfoLabel('Network.DNS2Address')
-        gate = xbmc.getInfoLabel('Network.GatewayAddress')
-    except:
-        pass
-    time.sleep(2)
+
+        timeout = 5  # secondi massimi di attesa
+        start_time = time.time()
+
+        while dns1 in ('', 'Attendi', wait_string) and (time.time() - start_time) < timeout:
+            xbmc.sleep(100)  # Attende 100ms senza bloccare l'interfaccia di Kodi
+            dns1 = xbmc.getInfoLabel('Network.DNS1Address')
+            dns2 = xbmc.getInfoLabel('Network.DNS2Address')
+            gate = xbmc.getInfoLabel('Network.GatewayAddress')
+    except Exception as err:
+        errMsg="ERROR_MK2: {0}".format(err)
+        logga(errMsg)
     
+    daddyUrl="https://thedaddy.li/"
     responseCode=404
     try:
         currSess = requests.Session()
-        head={'user-agent':'Mozilla/5.0 (X11; U; Linux i686; en-US) AppleWebKit/533.3 (KHTML, like Gecko) Chrome/5.0.358.0 Safari/533.3',
-              'Content-Type':'application/x-www-form-urlencoded',
-              'Referer':'https://dlive.sx/'}
-        page_data1 = currSess.get("https://dlive.sx/stream/stream-877.php", headers=head, timeout=5)
+        host="https://daddylive.pk/"
+        
+        arrHost=["https%3A%2F%2Fdlhd.pk", "https%3A%2F%2Fdlhd.st", "https%3A%2F%2Fthedaddy.pk"]
+        for url in arrHost:
+            apiUrl = host+"check_status.php?url="+url
+            head={'user-agent':'Mozilla/5.0 (X11; U; Linux i686; en-US) AppleWebKit/533.3 (KHTML, like Gecko) Chrome/5.0.358.0 Safari/533.3',
+                'Content-Type':'application/x-www-form-urlencoded',
+                'Referer':host}
+            json_data = currSess.get(apiUrl, headers=head, timeout=5)
+            dataJ=json.loads(json_data.text)
+            if dataJ["status"]=="online":
+                daddyUrl=dataJ["final_url"]
+                break
+        
+        page_data1 = currSess.get(daddyUrl+"stream/stream-877.php", headers=head, timeout=5)
         responseCode=page_data1.status_code
         dns1 = xbmc.getInfoLabel('Network.DNS1Address')
         dns2 = xbmc.getInfoLabel('Network.DNS2Address')
         gate = xbmc.getInfoLabel('Network.GatewayAddress')
-    except:
-        pass
+    except Exception as err:
+        errMsg="ERROR_MK2: {0}".format(err)
+        logga(errMsg)
 
     infoDns = "##MANDRA_DNS: "+str(responseCode)
     infoDns += "\n## IP: %s" %  (ip)
     infoDns += "\n## GATE: %s" %  (gate)
     infoDns += "\n## DNS1: %s" %  (dns1)
     infoDns += "\n## DNS2: %s" %  (dns2)
-    
+    logga(infoDns)
     
     
     if responseCode != 200:
-        mess = "Con le attuali impostazioni di rete,\npotresti avere problemi a recuperare i link da alcuni siti \n(es. https://dlhd.st/)."
+        mess = "Con le attuali impostazioni di rete,\npotresti avere problemi a recuperare i link da alcuni siti \n(es. "+daddyUrl+")."
         #msgBox(mess)
 
 def checkMandraScript():
